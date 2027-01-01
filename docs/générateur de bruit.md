@@ -33,5 +33,23 @@ L'amplitude crête théorique vaut alors environ $\pm \sqrt{3} \approx \pm 1,732
 
 * **Normalisation explicite sans dépendance de type** : définir le centrage sur un entier signé ou un accumulateur `double` avant conversion finale en `float32`, pour garantir la reproductibilité inter-architectures.
 * **Paramétrage d'instance** : encapsuler l'état dans un contexte de décodeur plutôt que dans une variable globale implicite, tout en gardant la graine par défaut `0x12345678`.
-* **Variante à crête maîtrisée (optionnelle)** : si le mixage avec la cascade de formants sature trop souvent, documenter une option de bruit approximativement gaussien (par ex. somme de 2 à 4 tirages uniformes recentrés) ou un limiteur en aval plutôt que de modifier le contrat $\text{RMS} = 1$ de base.
+* **Variante à crête maîtrisée (optionnelle)** : si le mixage avec la cascade de formants sature trop souvent, documenter une option de bruit approximativement gaussien ou un limiteur en aval plutôt que de modifier le contrat $\text{RMS} = 1$ de base.
 * **Surveillance de non-nullité** : imposer explicitement dans la spec de rebasculer vers la graine par défaut si l'état courant vaut `0` (cas de corruption mémoire ou d'initialisation à zéro).
+
+## 5. Variante gaussienne (optionnelle)
+
+Le cœur **Xorshift32** peut être conservé tel quel comme source uniforme déterministe, puis suivi d'une étape de mise en forme gaussienne centrée de variance unitaire ($\sigma^2 = 1$, soit $\text{RMS} = 1$). Deux approches se distinguent pour cette spécification :
+
+| Critère | Somme d'uniformes (TCL) | Transformée de Box-Muller |
+| --- | --- | --- |
+| **Principe** | Somme de $K$ tirages uniformes centrés (Théorème Central Limite), mise à l'échelle pour $\sigma = 1$ | Transformation de deux tirages uniformes en deux échantillons gaussiens indépendants (l'un étant mis en cache pour l'appel suivant) |
+| **Coût calcul** | Très faible pour $K = 4$, modéré pour $K = 12$ ; uniquement des opérations entières/flottantes simples | Nécessite des fonctions transcendantes (`log`, `sqrt`, `cos`/`sin`) à un appel sur deux |
+| **Fidélité statistique** | Approximation satisfaisante dès $K = 4$ ; quasi gaussienne à $K = 12$ mais **queues tronquées** | Distribution gaussienne normale exacte (aux limites de la précision `float32` et du PRNG près) |
+| **Amplitude crête** | Bornée par construction (ex. $\pm 2\sqrt{3} \approx \pm 3,46$ pour $K = 4$ ; $\pm 6$ pour $K = 12$) | Non bornée en théorie ; pics réguliers autour de $\pm 3\sigma$ à $\pm 4\sigma$, plus rares au-delà |
+| **Reproductibilité** | Excellente inter-plateformes (pas de dépendance à la libm) | Sensible aux légères variations d'implémentation de `log`/`cos`/`sin` selon la plateforme |
+
+### Impact sur le *headroom* et la chaîne de synthèse
+
+* **Facteur de crête accru** : contrairement au bruit uniforme borné à $\pm 1,732$, une gaussienne à $\text{RMS} = 1$ présente régulièrement des excursions à $\pm 3,0$ ou $\pm 4,0$. Le *headroom* nécessaire avant conversion entière augmente donc d'environ **5 à 7 dB** par rapport à la source uniforme.
+* **Interaction avec les formants** : en amont de la cascade $H_3(H_2(H_1(\dots)))$, ces crêtes rares peuvent provoquer des saturations ponctuelles (clics audibles sur les fricatives, aspirations ou attaques d'occlusives) si aucune marge fixe ni limitation douce n'est prévue en sortie.
+* **Recommandation pour la spécification** : conserver la loi **uniforme** comme comportement de référence par défaut. Si un mode gaussien est activé, privilégier le **TCL ($K = 4$)** pour un prototype léger et borné, ou accompagner **Box-Muller** d'une réserve de dynamique dédiée et d'un écrêtage doux (*soft clipping*) en aval de la cascade.
