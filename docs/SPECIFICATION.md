@@ -27,7 +27,7 @@ On fige une trame de 128 bits toutes les 10 ms, soit 12,8 kbit/s, décodée en 1
 | Réserve / contrôle	      |    5	| extension future                                              |
 | **Total :**               |  128  |                                                               |
 
-Les champs F2−F1 et F3−F2 garantissent l’ordre des formants après reconstruction :
+Les champs $F_2−F_1$ et $F_3−F_2$ garantissent l’ordre des formants après reconstruction :
 
 $F_2 = F_1 + Δ_{21}$
 
@@ -85,7 +85,7 @@ Cela donne une résolution plus utile pour les résonances étroites.
 
 **Niveaux de bruit**
 
-$N_{dB} = −60u$
+$N_{dB} = −60(1-u)$
 
 puis :
 
@@ -127,7 +127,7 @@ Pour l’échantillon $n$, avec $x = n / 159$, on interpole linéairement entre 
 
 Chaque formant est un biquad résonant :
 
-$H_i(z) = 1 − r_i 1−2 r_i cos(ω_i)z^{−1} + r_i^2 z^{-2}$
+$H_i(z) = {1 − r_i} \over {1 − 2 r_i cos(ω_i)z^{−1} + r_i^2 z^{-2} }$
 
 avec :
 
@@ -139,7 +139,7 @@ $r_i = e^{−π B_i / f_s}$
 
 Le signal final est :
 
-$y[n] = A_G a[n] H_3 ( H_2 ( (H_1 ( e[n] ))) + y_{nasal}[n]$
+$y[n] = A_G ( H_3 ( H_2 ( (H_1 ( a[n] * e[n] ))) + y_{nasal}[n] )$
 
 Le bruit est généré par un PRNG déterministe, séparé en trois bandes, puis pondéré par les trois niveaux de bruit. La nasalité ajoute un anti-formant optionnel ; à zéro, cette branche est désactivée.
 
