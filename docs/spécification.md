@@ -29,9 +29,9 @@ On fige une trame de 128 bits toutes les 10 ms, soit 12,8 kbit/s, décodée en 1
 
 Les champs $F_2−F_1$ et $F_3−F_2$ garantissent l’ordre des formants après reconstruction :
 
-$F_2 = F_1 + Δ_{21}$
+$$F_2 = F_1 + Δ_{21}$$
 
-$F_3 = F_2 + Δ_{32}$
+$$F_3 = F_2 + Δ_{32}$$
 
 Le décodeur rejette ou borne toute valeur donnant $F_3 ≥ 7000$ Hz.
 
@@ -39,31 +39,31 @@ Le décodeur rejette ou borne toute valeur donnant $F_3 ≥ 7000$ Hz.
 
 Pour un champ entier q sur N bits :
 
-$u = { q \over {2^N − 1} }$
+$$u = { q \over {2^N − 1} }$$
 
 où $u ∈ [0,1]$. Les valeurs d’entrée des composants sont ensuite des `float32`.
 
 **Fréquence fondamentale**
 
-$F_0 = 60 · \left( {500 \over 60} \right)^u$
+$$F_0 = 60 · \left( {500 \over 60} \right)^u$$
 
 Pour une trame non voisée, $F_0$ est ignoré.
 
 **Gain en décibels**
 
-$G_{dB} = −60 + 66u$
+$$G_{dB} = −60 + 66u$$
 
 Puis le gain linéaire transmis au générateur vaut :
 
-$A_G = 10^{G_{dB} / 20}$
+$$A_G = 10^{G_{dB} / 20}$$
 
 **Taux de voisement**
 
-$v = u$
+$$v = u$$
 
 L’excitation est :
 
-$e[n] = v e_{glotte}[n] + (1−v) e_{bruit}[n]$
+$$e[n] = v e_{glotte}[n] + (1−v) e_{bruit}[n]$$
 
 avec une normalisation d’énergie après mélange.
 
@@ -71,7 +71,7 @@ avec une normalisation d’énergie après mélange.
 
 Pour chaque fréquence ou écart :
 
-$F = F_{min} + (F_{max} - F_{min})u$
+$$F = F_{min} + (F_{max} - F_{min})u$$
 
 Les fréquences sont linéaires dans ce prototype, car les écarts ordonnés sont plus importants que la perception logarithmique ici.
 
@@ -79,29 +79,29 @@ Les fréquences sont linéaires dans ce prototype, car les écarts ordonnés son
 
 Les largeurs sont relinéarisées logarithmiquement :
 
-$B = B_{min} \left( B_{max} \over B_{min} \right)^u$
+$$B = B_{min} \left( B_{max} \over B_{min} \right)^u$$
 
 Cela donne une résolution plus utile pour les résonances étroites.
 
 **Niveaux de bruit**
 
-$N_{dB} = −60(1-u)$
+$$N_{dB} = −60(1-u)$$
 
 puis :
 
-$A_N = 10^{N_{dB}/20}$
+$$A_N = 10^{N_{dB}/20}$$
 
 ## 3. Générateur de fréquence
 
 Le générateur conserve une phase continue entre les trames :
 
-$ϕ[n+1] = ϕ[n] + {F_0 \over f_s}$
+$$ϕ[n+1] = ϕ[n] + {F_0 \over f_s}$$
 
 avec $f_s = 16000$ Hz et $ϕ ∈ [0,1)$.
 
 La position dans la table glottique est :
 
-$p[n] = 128ϕ[n]$
+$$p[n] = 128ϕ[n]$$
 
 La valeur est obtenue par interpolation linéaire entre deux entrées de table. La table contient **128 échantillons normalisés par période**, et l’index de source sélectionne une forme parmi huit : douce, normale, tendue, soufflée, brillante, faible, crépitante ou synthétique.
 
@@ -111,15 +111,15 @@ La table doit être band-limitée ou filtrée, car une onde carrée ou en dent d
 
 Les 16 bits contiennent quatre niveaux de 4 bits :
 
-$E_0,E_1,E_2,E_3$
+$$E_0,E_1,E_2,E_3$$
 
 Chaque niveau est converti en décibels :
 
-$L_i = −24 + 30{E_i \over 15}$
+$$L_i = −24 + 30{E_i \over 15}$$
 
 Puis en amplitude :
 
-$a_i = 10^{L_i/20}$
+$$a_i = 10^{L_i/20}$$
 
 Pour l’échantillon $n$, avec $x = n / 159$, on interpole linéairement entre les deux points voisins **dans le domaine dB**, puis on reconvertit en amplitude. Cela permet de représenter attaque, relâchement et transitions sans stocker 160 amplitudes.
 
@@ -127,19 +127,19 @@ Pour l’échantillon $n$, avec $x = n / 159$, on interpole linéairement entre 
 
 Chaque formant est un biquad résonant :
 
-$H_i(z) = {1 − r_i} \over {1 − 2 r_i cos(ω_i)z^{−1} + r_i^2 z^{-2} }$
+$$H_i(z) = {1 − r_i} \over {1 − 2 r_i cos(ω_i)z^{−1} + r_i^2 z^{-2} }$$
 
 avec :
 
-$ω_i = 2π {F_i \over f_s}$
+$$ω_i = 2π {F_i \over f_s}$$
 
 et :
 
-$r_i = e^{−π B_i / f_s}$
+$$r_i = e^{−π B_i / f_s}$$
 
 Le signal final est :
 
-$y[n] = A_G ( H_3 ( H_2 ( (H_1 ( a[n] * e[n] ))) + y_{nasal}[n] )$
+$$y[n] = A_G ( H_3 ( H_2 ( (H_1 ( a[n] * e[n] ))) + y_{nasal}[n] )$$
 
 Le bruit est généré par un PRNG déterministe, séparé en trois bandes, puis pondéré par les trois niveaux de bruit. La nasalité ajoute un anti-formant optionnel ; à zéro, cette branche est désactivée.
 
