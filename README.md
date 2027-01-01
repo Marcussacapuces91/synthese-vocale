@@ -10,28 +10,31 @@ On fige une trame de 128 bits toutes les 10 ms, soit 12,8 kbit/s, décodée en 1
 |---------------------------|-------|---------------------------------------------------------------|
 | Type de trame	            |    3	| silence, voisé, bruité, mixte, occlusive, aspiration, réservé |
 | F0                        |    9	| 60–500 Hz, logarithmique                                      |
-| Gain global	              |    8	| −60 à +6 dB                                                   |
-| Taux de voisement         |	   5	| 0–1                                                           |
-| Index de source glottique |	   3	| 8 formes de table                                             |
+| Gain global	            |    8	| −60 à +6 dB                                                   |
+| Taux de voisement         |    5	| 0–1                                                           |
+| Index de source glottique |    3	| 8 formes de table                                             |
 | $F_1$                     |    9	| 200–1200 Hz                                                   | 
-| F2 − F1                   |    9	| 300–2500 Hz                                                   |
-| F3 − F2                   |    8	| 300–3000 Hz                                                   |
-| Largeur B1                |    5	| 40–400 Hz                                                     |
-| Largeur B2                |    5	| 50–500 Hz                                                     |
-| Largeur B3                |    5	| 80–700 Hz                                                     |
-| Bruit grave	              |    5	| −60 à 0 dB                                                    |
+| $F_2 − F_1$               |    9	| 300–2500 Hz                                                   |
+| $F_3 − F_2$               |    8	| 300–3000 Hz                                                   |
+| Largeur $B_1$             |    5	| 40–400 Hz                                                     |
+| Largeur $B_2$             |    5	| 50–500 Hz                                                     |
+| Largeur $B_3$             |    5	| 80–700 Hz                                                     |
+| Bruit grave	            |    5	| −60 à 0 dB                                                    |
 | Bruit médium	            |    5	| −60 à 0 dB                                                    |
-| Bruit aigu	              |    5	| −60 à 0 dB                                                    |
+| Bruit aigu	            |    5	| −60 à 0 dB                                                    |
 | Enveloppe temporelle      |  	16	| quatre niveaux de −24 à +6 dB                                 |
-| Nasalité / anti-formant   |	   5	| 0–1                                                           |
-| Réserve / contrôle	      |    5	| extension future                                              |
+| Nasalité / anti-formant   |	 5	| 0–1                                                           |
+| Réserve / contrôle	    |    5	| extension future                                              |
 | **Total :**               |  128  |                                                               | 
 
 Les champs F2−F1 et F3−F2 garantissent l’ordre des formants après reconstruction :
+
 $$
-F_2 = F1 + Δ21
-F3 = F2 + Δ32
+F_2 = F_1 + Δ21
+
+F_3 = F_2 + Δ32
 $$
+
 Le décodeur rejette ou borne toute valeur donnant F3 ≥ 7000 Hz.
 
 ## 2. Relinéarisation des champs
