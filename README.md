@@ -79,254 +79,78 @@ Les fréquences sont linéaires dans ce prototype, car les écarts ordonnés son
 
 Les largeurs sont relinéarisées logarithmiquement :
 
-B
-=
-B
-min
-(
-B
-max
-B
-min
-)
-u
+$B = B_{min} \left( B_{max} \over B_{min} \right)^u$
+
 Cela donne une résolution plus utile pour les résonances étroites.
 
-Niveaux de bruit
-N
-d
-B
-=
-−
-60
-u
+**Niveaux de bruit**
+
+$N_{dB} = −60u$
+
 puis :
 
-A
-N
-=
-10
-N
-d
-B
-/
-20
-3. Générateur de fréquence
+$A_N = 10^{N_{dB}/20}$
+
+## 3. Générateur de fréquence
+
 Le générateur conserve une phase continue entre les trames :
 
-ϕ
-[
-n
-+
-1
-]
-=
-ϕ
-[
-n
-]
-+
-F
-0
-f
-s
-avec 
-f
-s
-=
-16000
- Hz et 
-ϕ
-∈
-[
-0
-,
-1
-)
-.
+$ϕ[n+1] = ϕ[n] + {F_0 \over f_s}$
+
+avec $f_s = 16000$ Hz et $ϕ ∈ [0,1)$.
 
 La position dans la table glottique est :
 
-p
-[
-n
-]
-=
-128
-ϕ
-[
-n
-]
-La valeur est obtenue par interpolation linéaire entre deux entrées de table. La table contient 128 échantillons normalisés par période, et l’index de source sélectionne une forme parmi huit : douce, normale, tendue, soufflée, brillante, faible, crépitante ou synthétique.
+$p[n] = 128ϕ[n]$
 
-La table doit être band-limitée ou filtrée, car une onde carrée ou en dent de scie non limitée produit de l’aliasing. Les codeurs vocaux classiques séparent également excitation, prédiction et gains plutôt que de transmettre directement les échantillons audio. 
-seas.ucla.edu
-seas.ucla.edu
-+1
+La valeur est obtenue par interpolation linéaire entre deux entrées de table. La table contient **128 échantillons normalisés par période**, et l’index de source sélectionne une forme parmi huit : douce, normale, tendue, soufflée, brillante, faible, crépitante ou synthétique.
 
-4. Enveloppe temporelle sur 10 ms
+La table doit être band-limitée ou filtrée, car une onde carrée ou en dent de scie non limitée produit de l’aliasing. Les codeurs vocaux classiques séparent également excitation, prédiction et gains plutôt que de transmettre directement les échantillons audio. [seas.ucla.edu](https://seas.ucla.edu)
+
+## 4. Enveloppe temporelle sur 10 ms
+
 Les 16 bits contiennent quatre niveaux de 4 bits :
 
-E
-0
-,
-E
-1
-,
-E
-2
-,
-E
-3
+$E_0,E_1,E_2,E_3$
+
 Chaque niveau est converti en décibels :
 
-L
-i
-=
-−
-24
-+
-30
-E
-i
-15
+$L_i = −24 + 30{E_i \over 15}$
+
 Puis en amplitude :
 
-a
-i
-=
-10
-L
-i
-/
-20
-Pour l’échantillon 
-n
-, avec 
-x
-=
-n
-/
-159
-, on interpole linéairement entre les deux points voisins dans le domaine dB, puis on reconvertit en amplitude. Cela permet de représenter attaque, relâchement et transitions sans stocker 160 amplitudes.
+$a_i = 10^{L_i/20}$
 
-5. Filtres de formants
+Pour l’échantillon $n$, avec $x = n / 159$, on interpole linéairement entre les deux points voisins **dans le domaine dB**, puis on reconvertit en amplitude. Cela permet de représenter attaque, relâchement et transitions sans stocker 160 amplitudes.
+
+## 5. Filtres de formants
+
 Chaque formant est un biquad résonant :
 
-H
-i
-(
-z
-)
-=
-1
-−
-r
-i
-1
-−
-2
-r
-i
-cos
-(
-ω
-i
-)
-z
-−
-1
-+
-r
-i
-2
-z
-−
-2
+$H_i(z) = 1 − r_i 1−2 r_i cos(ω_i)z^{−1} + r_i^2 z^{-2}$
+
 avec :
 
-ω
-i
-=
-2
-π
-F
-i
-f
-s
+$ω_i = 2π {F_i \over f_s}$
+
 et :
 
-r
-i
-=
-e
-−
-π
-B
-i
-/
-f
-s
+$r_i = e^{−π B_i / f_s}$
+
 Le signal final est :
 
-y
-[
-n
-]
-=
-A
-G
-a
-[
-n
-]
-H
-3
-(
-H
-2
-(
-H
-1
-(
-e
-[
-n
-]
-)
-)
-)
-+
-y
-n
-a
-s
-a
-l
-[
-n
-]
+$y[n] = A_G a[n] H_3 ( H_2 ( (H_1 ( e[n] ))) + y_{nasal}[n]$
+
 Le bruit est généré par un PRNG déterministe, séparé en trois bandes, puis pondéré par les trois niveaux de bruit. La nasalité ajoute un anti-formant optionnel ; à zéro, cette branche est désactivée.
 
-6. Interpolation entre trames
+## 6. Interpolation entre trames
+
 Tous les paramètres continus sont interpolés sur les 160 échantillons :
 
-F
-0
- dans 
-log
-(
-F
-0
-)
- ;
-
-gain et bruit en dB ;
-
-formants et largeurs en valeur linéaire ;
-
-taux de voisement linéaire ;
-
-index de table glottique discret, changé uniquement à la frontière de trame.
+- $F_0$ dans $log(F_0)$ ;
+- gain et bruit en dB ;
+- formants et largeurs en valeur linéaire ;
+- taux de voisement linéaire ;
+- index de table glottique discret, changé uniquement à la frontière de trame.
 
 Cette séparation évite les sauts de hauteur et de gain, tout en conservant un décodeur simple. La prochaine étape utile est de définir les huit tables glottiques et leurs contraintes d’énergie RMS.
