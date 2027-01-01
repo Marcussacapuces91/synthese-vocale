@@ -9,7 +9,7 @@ On fige une trame de 128 bits toutes les 10 ms, soit 12,8 kbit/s, décodée en 1
 | Champ	                    | Bits	| Domaine décodé                                                |
 |---------------------------|-------|---------------------------------------------------------------|
 | Type de trame	            |    3	| silence, voisé, bruité, mixte, occlusive, aspiration, réservé |
-| F0                        |    9	| 60–500 Hz, logarithmique                                      |
+| $F_0$                     |    9	| 60–500 Hz, logarithmique                                      |
 | Gain global	              |    8	| −60 à +6 dB                                                   |
 | Taux de voisement         |    5	| 0–1                                                           |
 | Index de source glottique |    3	| 8 formes de table                                             |
