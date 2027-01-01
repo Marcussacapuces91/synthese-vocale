@@ -29,11 +29,9 @@ On fige une trame de 128 bits toutes les 10 ms, soit 12,8 kbit/s, décodée en 1
 
 Les champs F2−F1 et F3−F2 garantissent l’ordre des formants après reconstruction :
 
-$$
-F_2 = F_1 + Δ21
+$F_2 = F_1 + Δ_21$
 
-F_3 = F_2 + Δ32
-$$
+$F_3 = F_2 + Δ_32$
 
 Le décodeur rejette ou borne toute valeur donnant F3 ≥ 7000 Hz.
 
@@ -41,105 +39,44 @@ Le décodeur rejette ou borne toute valeur donnant F3 ≥ 7000 Hz.
 
 Pour un champ entier q sur N bits :
 
-    u = q / (2^N − 1)
+$u = { q \over {2^N − 1} }$
     
-où u ∈ [0,1]. Les valeurs d’entrée des composants sont ensuite des `float32`.
+où $u ∈ [0,1]$. Les valeurs d’entrée des composants sont ensuite des `float32`.
 
-Fréquence fondamentale
-F
-0
-=
-60
-·
-(
-500
-60
-)
-u
-Pour une trame non voisée, 
-F
-0
- est ignoré.
+**Fréquence fondamentale**
 
-Gain en décibels
-G
-d
-B
-=
-−
-60
-+
-66
-u
+$F_0 = 60 · \left( {500 \over 60} \right)^u$
+
+Pour une trame non voisée, $F_0$ est ignoré.
+
+**Gain en décibels**
+
+$G_{dB} = −60 + 66u$
+
 Puis le gain linéaire transmis au générateur vaut :
 
-A
-G
-=
-10
-G
-d
-B
-/
-20
-Taux de voisement
-v
-=
-u
+$A_G = 10^{G_{dB} / 20}$
+
+**Taux de voisement**
+
+$v = u$
+
 L’excitation est :
 
-e
-[
-n
-]
-=
-v
-e
-g
-l
-o
-t
-t
-e
-[
-n
-]
-+
-(
-1
-−
-v
-)
-e
-b
-r
-u
-i
-t
-[
-n
-]
+$e[n] = v e_{glotte}[n] + (1−v) e_{bruit}[n]$
+
 avec une normalisation d’énergie après mélange.
 
-Formants
+**Formants**
+
 Pour chaque fréquence ou écart :
 
-F
-=
-F
-min
-+
-(
-F
-max
-−
-F
-min
-)
-u
+$F = F_{min} + (F_{max} - F_{min})u$
+
 Les fréquences sont linéaires dans ce prototype, car les écarts ordonnés sont plus importants que la perception logarithmique ici.
 
-Largeurs de bande
+**Largeurs de bande**
+
 Les largeurs sont relinéarisées logarithmiquement :
 
 B
